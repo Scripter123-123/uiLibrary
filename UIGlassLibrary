@@ -1,4 +1,4 @@
--- Glass UI Library (Movable + Close + Minimize/Restore) [Clean Library Base]
+-- Glass UI Library (Movable + Close + Minimize/Restore) [Library Base]
 local CoreGui = game:GetService("CoreGui")
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
@@ -122,40 +122,44 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- Library table
+-- GlassUI Library Table
 local GlassUI = {}
+GlassUI.Tabs = {}
 
+-- Create a tab
 function GlassUI:CreateTab(name)
-    local btn = Instance.new("TextButton", Sidebar)
-    btn.Size = UDim2.new(1, 0, 0, 36)
-    btn.BackgroundTransparency = 0.2
-    btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
-    btn.Text = name
-    btn.TextColor3 = Color3.fromRGB(230,230,230)
-    btn.Font = Enum.Font.Gotham
-    btn.TextSize = 14
-    btn.AutoButtonColor = false
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    local tabButton = Instance.new("TextButton", Sidebar)
+    tabButton.Size = UDim2.new(1, 0, 0, 36)
+    tabButton.BackgroundTransparency = 0.2
+    tabButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    tabButton.Text = name
+    tabButton.TextColor3 = Color3.fromRGB(230,230,230)
+    tabButton.Font = Enum.Font.Gotham
+    tabButton.TextSize = 14
+    tabButton.AutoButtonColor = false
+    Instance.new("UICorner", tabButton).CornerRadius = UDim.new(0, 6)
 
     local tabFrame = Instance.new("Frame", Content)
     tabFrame.Size = UDim2.new(1, 0, 1, 0)
     tabFrame.BackgroundTransparency = 1
     tabFrame.Visible = false
 
-    btn.MouseButton1Click:Connect(function()
+    tabButton.MouseButton1Click:Connect(function()
         for _,f in pairs(Content:GetChildren()) do
             if f:IsA("Frame") then f.Visible = false end
         end
         tabFrame.Visible = true
     end)
 
+    self.Tabs[name] = tabFrame
     return tabFrame
 end
 
-function GlassUI:CreateButton(parent, text, callback)
-    local btn = Instance.new("TextButton", parent)
-    btn.Size = UDim2.new(1, 0, 0, 44)
-    btn.Position = UDim2.new(0, 0, 0, #parent:GetChildren()*50)
+-- Create a button inside a tab
+function GlassUI:CreateButton(tabFrame, text, callback)
+    local btn = Instance.new("TextButton", tabFrame)
+    btn.Size = UDim2.new(1, -10, 0, 44)
+    btn.Position = UDim2.new(0, 5, 0, (#tabFrame:GetChildren()-1)*50)
     btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
     btn.BackgroundTransparency = 0.12
     btn.Text = text
@@ -168,6 +172,6 @@ function GlassUI:CreateButton(parent, text, callback)
     return btn
 end
 
-print("[GlassUI] Library loaded! Use :CreateTab() and :CreateButton().")
+print("[GlassUI] Library loaded! Use :CreateTab() and :CreateButton() for your UI.")
 
 return GlassUI
