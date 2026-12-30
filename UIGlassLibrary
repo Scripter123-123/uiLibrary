@@ -64,7 +64,6 @@ Main.AnchorPoint = Vector2.new(0,0)
 Main.Position = UDim2.new(0.5,-250,0.45,-160)
 Main.Size = UDim2.new(0,500,0,320)
 Main.BackgroundTransparency = 1
-Main.BackgroundTransparency = 0.35
 Main.Active = true
 
 Corner(Main,12)
@@ -76,9 +75,9 @@ Stroke.Enabled = false
 -- TITLE BAR
 local TitleBar = Instance.new("Frame",Main)
 TitleBar.Size = UDim2.new(1,0,0,42)
-TitleBar.BackgroundTransparency = 1
+TitleBar.BackgroundColor3 = Colors.Background
+TitleBar.BackgroundTransparency = 0.35
 TitleBar.Active = true
-TitleBar.ZIndex = 10
 
 local Title = Instance.new("TextLabel",TitleBar)
 Title.Size = UDim2.new(1,-90,1,0)
