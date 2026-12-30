@@ -60,8 +60,8 @@ ScreenGui.Parent = CoreGui
 local Main = Instance.new("Frame")
 Main.Name = "Main"
 Main.Parent = ScreenGui
-Main.AnchorPoint = Vector2.new(0.5,0.5)
-Main.Position = UDim2.new(0.5,0,0.45,0)
+Main.AnchorPoint = Vector2.new(0,0)
+Main.Position = UDim2.new(0.5,-250,0.45,-160)
 Main.Size = UDim2.new(0,500,0,320)
 Main.BackgroundColor3 = Colors.Background
 Main.BackgroundTransparency = 0.35
@@ -135,8 +135,27 @@ Content.BackgroundTransparency = 1
 
 -- WINDOW ANIMATION
 local minimized = false
-local fullSize = Main.Size
+local fullSize = UDim2.new(0,500,0,320)
 local windowTween
+
+TitleBar.ZIndex = 10
+
+local BottomContainer = Instance.new("Frame")
+BottomContainer.Name = "BottomContainer"
+BottomContainer.Parent = Main
+BottomContainer.BackgroundTransparency = 1
+BottomContainer.Position = UDim2.new(0,0,0,42)
+BottomContainer.Size = UDim2.new(1,0,1,-42)
+BottomContainer.ClipsDescendants = true
+
+Sidebar.Parent = BottomContainer
+Content.Parent = BottomContainer
+
+Sidebar.Position = UDim2.new(0,0,0,0)
+Sidebar.Size = UDim2.new(0,120,1,0)
+
+Content.Position = UDim2.new(0,130,0,8)
+Content.Size = UDim2.new(1,-140,1,-16)
 
 CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
@@ -150,26 +169,26 @@ MinBtn.MouseButton1Click:Connect(function()
     end
 
     if minimized then
-        Sidebar.Visible = false
-        Content.Visible = false
         MinBtn.Text = "+"
 
-        windowTween = Tween(Main,0.3,{
-            Size = UDim2.new(0,500,0,42)
-        })
+        windowTween = Tween(
+            BottomContainer,
+            0.3,
+            {
+                Size = UDim2.new(1,0,0,0)
+            }
+        )
+
     else
         MinBtn.Text = "-"
 
-        windowTween = Tween(Main,0.3,{
-            Size = fullSize
-        })
-
-        task.delay(0.3,function()
-            if not minimized and ScreenGui.Parent then
-                Sidebar.Visible = true
-                Content.Visible = true
-            end
-        end)
+        windowTween = Tween(
+            BottomContainer,
+            0.3,
+            {
+                Size = UDim2.new(1,0,1,-42)
+            }
+        )
     end
 end)
 
