@@ -78,6 +78,7 @@ local TitleBar = Instance.new("Frame",Main)
 TitleBar.Size = UDim2.new(1,0,0,42)
 TitleBar.BackgroundTransparency = 1
 TitleBar.Active = true
+TitleBar.ZIndex = 10
 
 local Title = Instance.new("TextLabel",TitleBar)
 Title.Size = UDim2.new(1,-90,1,0)
@@ -98,6 +99,7 @@ CloseBtn.Text = "X"
 CloseBtn.TextColor3 = Color3.fromRGB(255,70,70)
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.TextSize = 18
+CloseBtn.ZIndex = 12
 
 -- MINIMIZE
 local MinBtn = Instance.new("TextButton",TitleBar)
@@ -108,6 +110,7 @@ MinBtn.Text = "-"
 MinBtn.TextColor3 = Colors.Text
 MinBtn.Font = Enum.Font.GothamBold
 MinBtn.TextSize = 20
+MinBtn.ZIndex = 12
 
 -- SIDEBAR
 local Sidebar = Instance.new("Frame",Main)
@@ -147,6 +150,8 @@ BottomContainer.BackgroundTransparency = 1
 BottomContainer.Position = UDim2.new(0,0,0,42)
 BottomContainer.Size = UDim2.new(1,0,1,-42)
 BottomContainer.ClipsDescendants = true
+BottomContainer.ZIndex = 1
+BottomContainer.Active = false
 
 Sidebar.Parent = BottomContainer
 Content.Parent = BottomContainer
