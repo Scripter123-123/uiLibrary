@@ -1,15 +1,48 @@
 
 --[[
-    GLASS UI LIBRARY v2.0
-    Movable + Minimize + Restore + Close
-    Glass Theme | Roblox Luau
+    GLASS UI LIBRARY v2.1
+    Animated Glass Interface
+    Movable | Minimize | Restore | Close
 ]]
 
 local CoreGui = game:GetService("CoreGui")
-local UserInputService = game:GetService("UserInputService")
-local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 
-local LocalPlayer = Players.LocalPlayer
+local GlassUI = {}
+GlassUI.Tabs = {}
+
+-- COLORS
+local Colors = {
+    Background = Color3.fromRGB(60,60,60),
+    Sidebar = Color3.fromRGB(45,45,45),
+    Element = Color3.fromRGB(40,40,40),
+    Hover = Color3.fromRGB(75,75,75),
+    Text = Color3.fromRGB(245,245,245),
+    Muted = Color3.fromRGB(170,170,170),
+    Accent = Color3.fromRGB(160,190,220)
+}
+
+local function Tween(object, duration, properties)
+    local animation = TweenService:Create(
+        object,
+        TweenInfo.new(
+            duration,
+            Enum.EasingStyle.Quad,
+            Enum.EasingDirection.Out
+        ),
+        properties
+    )
+    animation:Play()
+    return animation
+end
+
+local function Corner(object, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0,radius or 8)
+    c.Parent = object
+    return c
+end
 
 -- CLEANUP
 pcall(function()
@@ -17,48 +50,38 @@ pcall(function()
     if old then old:Destroy() end
 end)
 
--- COLORS
-local Colors = {
-    Background = Color3.fromRGB(60, 60, 60),
-    Sidebar = Color3.fromRGB(45, 45, 45),
-    Element = Color3.fromRGB(40, 40, 40),
-    Text = Color3.fromRGB(245, 245, 245),
-    Muted = Color3.fromRGB(170, 170, 170),
-    Accent = Color3.fromRGB(160, 190, 220),
-}
-
 -- SCREEN GUI
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GlassUI_2025"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = CoreGui
 
--- MAIN
+-- MAIN WINDOW
 local Main = Instance.new("Frame")
 Main.Name = "Main"
 Main.Parent = ScreenGui
-Main.AnchorPoint = Vector2.new(0.5, 0.5)
-Main.Position = UDim2.new(0.5, 0, 0.45, 0)
-Main.Size = UDim2.new(0, 500, 0, 320)
+Main.AnchorPoint = Vector2.new(0.5,0.5)
+Main.Position = UDim2.new(0.5,0,0.45,0)
+Main.Size = UDim2.new(0,500,0,320)
 Main.BackgroundColor3 = Colors.Background
 Main.BackgroundTransparency = 0.35
 Main.Active = true
 
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+Corner(Main,12)
 
-local Stroke = Instance.new("UIStroke", Main)
-Stroke.Color = Color3.fromRGB(200, 200, 200)
+local Stroke = Instance.new("UIStroke",Main)
+Stroke.Color = Color3.fromRGB(200,200,200)
 Stroke.Transparency = 0.65
 
 -- TITLE BAR
-local TitleBar = Instance.new("Frame", Main)
-TitleBar.Size = UDim2.new(1, 0, 0, 42)
+local TitleBar = Instance.new("Frame",Main)
+TitleBar.Size = UDim2.new(1,0,0,42)
 TitleBar.BackgroundTransparency = 1
 TitleBar.Active = true
 
-local Title = Instance.new("TextLabel", TitleBar)
-Title.Size = UDim2.new(1, -90, 1, 0)
-Title.Position = UDim2.new(0, 12, 0, 0)
+local Title = Instance.new("TextLabel",TitleBar)
+Title.Size = UDim2.new(1,-90,1,0)
+Title.Position = UDim2.new(0,12,0,0)
 Title.BackgroundTransparency = 1
 Title.Text = "Glass Hub"
 Title.TextColor3 = Colors.Text
@@ -67,19 +90,19 @@ Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Font = Enum.Font.GothamBold
 
 -- CLOSE
-local CloseBtn = Instance.new("TextButton", TitleBar)
-CloseBtn.Size = UDim2.new(0, 36, 0, 36)
-CloseBtn.Position = UDim2.new(1, -40, 0, 3)
+local CloseBtn = Instance.new("TextButton",TitleBar)
+CloseBtn.Size = UDim2.new(0,36,0,36)
+CloseBtn.Position = UDim2.new(1,-40,0,3)
 CloseBtn.BackgroundTransparency = 1
 CloseBtn.Text = "X"
-CloseBtn.TextColor3 = Color3.fromRGB(255, 70, 70)
+CloseBtn.TextColor3 = Color3.fromRGB(255,70,70)
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.TextSize = 18
 
 -- MINIMIZE
-local MinBtn = Instance.new("TextButton", TitleBar)
-MinBtn.Size = UDim2.new(0, 36, 0, 36)
-MinBtn.Position = UDim2.new(1, -80, 0, 3)
+local MinBtn = Instance.new("TextButton",TitleBar)
+MinBtn.Size = UDim2.new(0,36,0,36)
+MinBtn.Position = UDim2.new(1,-80,0,3)
 MinBtn.BackgroundTransparency = 1
 MinBtn.Text = "-"
 MinBtn.TextColor3 = Colors.Text
@@ -87,54 +110,66 @@ MinBtn.Font = Enum.Font.GothamBold
 MinBtn.TextSize = 20
 
 -- SIDEBAR
-local Sidebar = Instance.new("Frame", Main)
-Sidebar.Size = UDim2.new(0, 120, 1, -42)
-Sidebar.Position = UDim2.new(0, 0, 0, 42)
+local Sidebar = Instance.new("Frame",Main)
+Sidebar.Size = UDim2.new(0,120,1,-42)
+Sidebar.Position = UDim2.new(0,0,0,42)
 Sidebar.BackgroundColor3 = Colors.Sidebar
 Sidebar.BackgroundTransparency = 0.25
+Corner(Sidebar,10)
 
-Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 10)
-
-local SidebarLayout = Instance.new("UIListLayout", Sidebar)
-SidebarLayout.Padding = UDim.new(0, 5)
+local SidebarLayout = Instance.new("UIListLayout",Sidebar)
+SidebarLayout.Padding = UDim.new(0,5)
 SidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
 
-local SidebarPadding = Instance.new("UIPadding", Sidebar)
-SidebarPadding.PaddingTop = UDim.new(0, 8)
-SidebarPadding.PaddingLeft = UDim.new(0, 5)
-SidebarPadding.PaddingRight = UDim.new(0, 5)
+local SidebarPadding = Instance.new("UIPadding",Sidebar)
+SidebarPadding.PaddingTop = UDim.new(0,8)
+SidebarPadding.PaddingLeft = UDim.new(0,5)
+SidebarPadding.PaddingRight = UDim.new(0,5)
 
 -- CONTENT
-local Content = Instance.new("Frame", Main)
+local Content = Instance.new("Frame",Main)
 Content.Name = "Content"
-Content.Size = UDim2.new(1, -140, 1, -54)
-Content.Position = UDim2.new(0, 130, 0, 50)
+Content.Size = UDim2.new(1,-140,1,-54)
+Content.Position = UDim2.new(0,130,0,50)
 Content.BackgroundTransparency = 1
 
--- WINDOW CONTROLS
+-- WINDOW ANIMATION
+local minimized = false
+local fullSize = Main.Size
+local windowTween
+
 CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
 end)
 
-local minimized = false
-local fullSize = Main.Size
-
 MinBtn.MouseButton1Click:Connect(function()
     minimized = not minimized
 
+    if windowTween then
+        windowTween:Cancel()
+    end
+
     if minimized then
-        Main:TweenSize(
-            UDim2.new(0, 500, 0, 42),
-            "Out", "Quad", 0.25, true
-        )
         Sidebar.Visible = false
         Content.Visible = false
         MinBtn.Text = "+"
+
+        windowTween = Tween(Main,0.3,{
+            Size = UDim2.new(0,500,0,42)
+        })
     else
-        Main:TweenSize(fullSize, "Out", "Quad", 0.25, true)
-        Sidebar.Visible = true
-        Content.Visible = true
         MinBtn.Text = "-"
+
+        windowTween = Tween(Main,0.3,{
+            Size = fullSize
+        })
+
+        task.delay(0.3,function()
+            if not minimized and ScreenGui.Parent then
+                Sidebar.Visible = true
+                Content.Visible = true
+            end
+        end)
     end
 end)
 
@@ -146,60 +181,51 @@ local startPos
 TitleBar.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
-
         dragging = true
         dragStart = input.Position
         startPos = Main.Position
     end
 end)
 
-UserInputService.InputChanged:Connect(function(input)
+UIS.InputChanged:Connect(function(input)
     if dragging and (
         input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch
     ) then
-        local delta = input.Position - dragStart
+        local delta = input.Position-dragStart
 
         Main.Position = UDim2.new(
             startPos.X.Scale,
-            startPos.X.Offset + delta.X,
+            startPos.X.Offset+delta.X,
             startPos.Y.Scale,
-            startPos.Y.Offset + delta.Y
+            startPos.Y.Offset+delta.Y
         )
     end
 end)
 
-UserInputService.InputEnded:Connect(function(input)
+UIS.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
     or input.UserInputType == Enum.UserInputType.Touch then
         dragging = false
     end
 end)
 
--- LIBRARY
-local GlassUI = {}
-GlassUI.Tabs = {}
-
--- INTERNAL ELEMENT CREATOR
-local function CreateElement(tab, height)
-    local element = Instance.new("Frame")
-    element.Size = UDim2.new(1, -10, 0, height)
-    element.BackgroundColor3 = Colors.Element
-    element.BackgroundTransparency = 0.12
-    element.BorderSizePixel = 0
-    element.Parent = tab
-
-    Instance.new("UICorner", element).CornerRadius = UDim.new(0, 8)
-
-    return element
+-- INTERNAL ELEMENT
+local function CreateElement(tab,height)
+    local frame = Instance.new("Frame",tab)
+    frame.Size = UDim2.new(1,-10,0,height)
+    frame.BackgroundColor3 = Colors.Element
+    frame.BackgroundTransparency = 0.12
+    frame.BorderSizePixel = 0
+    Corner(frame,8)
+    return frame
 end
 
-local function CreateText(parent, text, size)
-    local label = Instance.new("TextLabel")
-    label.Parent = parent
+local function CreateText(parent,text,size)
+    local label = Instance.new("TextLabel",parent)
+    label.Size = UDim2.new(1,-16,1,0)
+    label.Position = UDim2.new(0,8,0,0)
     label.BackgroundTransparency = 1
-    label.Size = UDim2.new(1, -16, 1, 0)
-    label.Position = UDim2.new(0, 8, 0, 0)
     label.Text = text
     label.TextColor3 = Colors.Text
     label.Font = Enum.Font.Gotham
@@ -208,83 +234,96 @@ local function CreateText(parent, text, size)
     return label
 end
 
-local function Layout(tab)
-    local list = tab:FindFirstChildOfClass("UIListLayout")
-    if list then
-        tab.CanvasSize = UDim2.new(0, 0, 0, list.AbsoluteContentSize.Y + 15)
-    end
-end
-
--- CREATE TAB
+-- TAB
 function GlassUI:CreateTab(name)
-    local tabButton = Instance.new("TextButton")
-    tabButton.Parent = Sidebar
-    tabButton.Size = UDim2.new(1, 0, 0, 36)
-    tabButton.BackgroundColor3 = Colors.Element
-    tabButton.BackgroundTransparency = 0.2
-    tabButton.Text = name
-    tabButton.TextColor3 = Colors.Text
-    tabButton.Font = Enum.Font.Gotham
-    tabButton.TextSize = 14
-    tabButton.AutoButtonColor = false
+    local button = Instance.new("TextButton",Sidebar)
+    button.Size = UDim2.new(1,0,0,36)
+    button.BackgroundColor3 = Colors.Element
+    button.BackgroundTransparency = 0.2
+    button.Text = name
+    button.TextColor3 = Colors.Text
+    button.Font = Enum.Font.Gotham
+    button.TextSize = 14
+    button.AutoButtonColor = false
+    Corner(button,6)
 
-    Instance.new("UICorner", tabButton).CornerRadius = UDim.new(0, 6)
+    local tab = Instance.new("ScrollingFrame",Content)
+    tab.Size = UDim2.new(1,0,1,0)
+    tab.BackgroundTransparency = 1
+    tab.BorderSizePixel = 0
+    tab.ScrollBarThickness = 4
+    tab.Visible = false
+    tab.CanvasSize = UDim2.new(0,0,0,0)
 
-    local tabFrame = Instance.new("ScrollingFrame")
-    tabFrame.Parent = Content
-    tabFrame.Size = UDim2.new(1, 0, 1, 0)
-    tabFrame.BackgroundTransparency = 1
-    tabFrame.BorderSizePixel = 0
-    tabFrame.ScrollBarThickness = 4
-    tabFrame.ScrollBarImageColor3 = Colors.Accent
-    tabFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
-    tabFrame.Visible = false
+    local layout = Instance.new("UIListLayout",tab)
+    layout.Padding = UDim.new(0,8)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
 
-    local list = Instance.new("UIListLayout", tabFrame)
-    list.Padding = UDim.new(0, 8)
-    list.SortOrder = Enum.SortOrder.LayoutOrder
+    local padding = Instance.new("UIPadding",tab)
+    padding.PaddingTop = UDim.new(0,5)
+    padding.PaddingBottom = UDim.new(0,8)
 
-    local padding = Instance.new("UIPadding", tabFrame)
-    padding.PaddingTop = UDim.new(0, 5)
-    padding.PaddingBottom = UDim.new(0, 8)
-
-    list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        Layout(tabFrame)
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        tab.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y+15)
     end)
 
-    tabButton.MouseButton1Click:Connect(function()
-        for _, frame in pairs(Content:GetChildren()) do
+    button.MouseButton1Click:Connect(function()
+        for _,frame in pairs(Content:GetChildren()) do
             if frame:IsA("ScrollingFrame") then
                 frame.Visible = false
             end
         end
 
-        tabFrame.Visible = true
+        tab.Visible = true
+        Tween(button,0.15,{
+            BackgroundColor3 = Colors.Hover
+        })
+
+        for _,other in pairs(Sidebar:GetChildren()) do
+            if other:IsA("TextButton") and other ~= button then
+                Tween(other,0.15,{
+                    BackgroundColor3 = Colors.Element
+                })
+            end
+        end
     end)
 
-    self.Tabs[name] = tabFrame
+    self.Tabs[name] = tab
 
     if #Sidebar:GetChildren() == 3 then
-        tabFrame.Visible = true
+        tab.Visible = true
     end
 
-    return tabFrame
+    return tab
 end
 
 -- BUTTON
-function GlassUI:CreateButton(tab, name, callback)
-    local element = CreateElement(tab, 44)
+function GlassUI:CreateButton(tab,name,callback)
+    local element = CreateElement(tab,44)
 
-    local button = Instance.new("TextButton")
-    button.Parent = element
-    button.Size = UDim2.new(1, 0, 1, 0)
+    local button = Instance.new("TextButton",element)
+    button.Size = UDim2.new(1,0,1,0)
     button.BackgroundTransparency = 1
+    button.BackgroundColor3 = Colors.Element
     button.Text = name
     button.TextColor3 = Colors.Text
     button.Font = Enum.Font.Gotham
     button.TextSize = 15
+    button.AutoButtonColor = false
 
     button.MouseButton1Click:Connect(function()
+        Tween(element,0.1,{
+            BackgroundColor3 = Colors.Hover
+        })
+
+        task.delay(0.12,function()
+            if element.Parent then
+                Tween(element,0.2,{
+                    BackgroundColor3 = Colors.Element
+                })
+            end
+        end)
+
         if callback then callback() end
     end)
 
@@ -292,46 +331,46 @@ function GlassUI:CreateButton(tab, name, callback)
 end
 
 -- TOGGLE
-function GlassUI:CreateToggle(tab, name, default, callback)
-    local element = CreateElement(tab, 44)
-    CreateText(element, name)
+function GlassUI:CreateToggle(tab,name,default,callback)
+    local element = CreateElement(tab,44)
+    CreateText(element,name)
 
     local enabled = default or false
 
-    local button = Instance.new("TextButton", element)
-    button.Size = UDim2.new(0, 45, 0, 24)
-    button.Position = UDim2.new(1, -55, 0.5, -12)
-    button.Text = ""
-    button.BackgroundColor3 = enabled and Colors.Accent or Colors.Muted
+    local switch = Instance.new("TextButton",element)
+    switch.Size = UDim2.new(0,45,0,24)
+    switch.Position = UDim2.new(1,-55,0.5,-12)
+    switch.Text = ""
+    switch.AutoButtonColor = false
+    switch.BackgroundColor3 = enabled and Colors.Accent or Colors.Muted
+    Corner(switch,20)
 
-    Instance.new("UICorner", button).CornerRadius = UDim.new(1, 0)
-
-    local circle = Instance.new("Frame", button)
-    circle.Size = UDim2.new(0, 18, 0, 18)
-    circle.Position = enabled and UDim2.new(1, -21, 0, 3)
-        or UDim2.new(0, 3, 0, 3)
-    circle.BackgroundColor3 = Color3.new(1, 1, 1)
-
-    Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
+    local circle = Instance.new("Frame",switch)
+    circle.Size = UDim2.new(0,18,0,18)
+    circle.Position = enabled and UDim2.new(1,-21,0,3) or UDim2.new(0,3,0,3)
+    circle.BackgroundColor3 = Color3.new(1,1,1)
+    Corner(circle,20)
 
     local function Update()
-        button.BackgroundColor3 = enabled and Colors.Accent or Colors.Muted
-        circle:TweenPosition(
-            enabled and UDim2.new(1, -21, 0, 3)
-            or UDim2.new(0, 3, 0, 3),
-            "Out", "Quad", 0.15, true
-        )
+        Tween(switch,0.18,{
+            BackgroundColor3 = enabled and Colors.Accent or Colors.Muted
+        })
+
+        Tween(circle,0.18,{
+            Position = enabled and UDim2.new(1,-21,0,3)
+            or UDim2.new(0,3,0,3)
+        })
 
         if callback then callback(enabled) end
     end
 
-    button.MouseButton1Click:Connect(function()
+    switch.MouseButton1Click:Connect(function()
         enabled = not enabled
         Update()
     end)
 
     return {
-        Set = function(_, value)
+        Set = function(_,value)
             enabled = value
             Update()
         end,
@@ -342,43 +381,41 @@ function GlassUI:CreateToggle(tab, name, default, callback)
 end
 
 -- LABEL
-function GlassUI:CreateLabel(tab, text)
-    local element = CreateElement(tab, 35)
-    return CreateText(element, text)
+function GlassUI:CreateLabel(tab,text)
+    local element = CreateElement(tab,35)
+    return CreateText(element,text)
 end
 
 -- SECTION
-function GlassUI:CreateSection(tab, text)
-    local element = Instance.new("Frame")
-    element.Parent = tab
-    element.Size = UDim2.new(1, -10, 0, 30)
+function GlassUI:CreateSection(tab,text)
+    local element = Instance.new("Frame",tab)
+    element.Size = UDim2.new(1,-10,0,30)
     element.BackgroundTransparency = 1
 
-    local label = CreateText(element, text, 14)
+    local label = CreateText(element,text,14)
     label.Font = Enum.Font.GothamBold
     label.TextColor3 = Colors.Accent
 
-    local line = Instance.new("Frame", element)
-    line.Size = UDim2.new(1, -10, 0, 1)
-    line.Position = UDim2.new(0, 5, 1, -2)
+    local line = Instance.new("Frame",element)
+    line.Size = UDim2.new(1,-10,0,1)
+    line.Position = UDim2.new(0,5,1,-2)
     line.BackgroundColor3 = Colors.Accent
-    line.BackgroundTransparency = 0.5
 
     return element
 end
 
 -- PARAGRAPH
-function GlassUI:CreateParagraph(tab, title, description)
-    local element = CreateElement(tab, 75)
+function GlassUI:CreateParagraph(tab,title,description)
+    local element = CreateElement(tab,75)
 
-    local heading = CreateText(element, title, 14)
+    local heading = CreateText(element,title,14)
     heading.Font = Enum.Font.GothamBold
-    heading.Size = UDim2.new(1, -16, 0, 25)
+    heading.Size = UDim2.new(1,-16,0,25)
 
-    local body = Instance.new("TextLabel", element)
+    local body = Instance.new("TextLabel",element)
     body.BackgroundTransparency = 1
-    body.Position = UDim2.new(0, 8, 0, 26)
-    body.Size = UDim2.new(1, -16, 0, 40)
+    body.Position = UDim2.new(0,8,0,26)
+    body.Size = UDim2.new(1,-16,0,40)
     body.Text = description
     body.TextColor3 = Colors.Muted
     body.Font = Enum.Font.Gotham
@@ -391,142 +428,171 @@ function GlassUI:CreateParagraph(tab, title, description)
 end
 
 -- TEXTBOX
-function GlassUI:CreateTextbox(tab, name, placeholder, callback)
-    local element = CreateElement(tab, 65)
+function GlassUI:CreateTextbox(tab,name,placeholder,callback)
+    local element = CreateElement(tab,65)
 
-    local heading = CreateText(element, name, 12)
-    heading.Size = UDim2.new(1, -16, 0, 22)
+    local heading = CreateText(element,name,12)
+    heading.Size = UDim2.new(1,-16,0,22)
 
-    local box = Instance.new("TextBox", element)
-    box.Position = UDim2.new(0, 8, 0, 27)
-    box.Size = UDim2.new(1, -16, 0, 30)
+    local box = Instance.new("TextBox",element)
+    box.Position = UDim2.new(0,8,0,27)
+    box.Size = UDim2.new(1,-16,0,30)
     box.BackgroundColor3 = Colors.Sidebar
     box.TextColor3 = Colors.Text
     box.PlaceholderText = placeholder or "Enter text..."
-    box.PlaceholderColor3 = Colors.Muted
     box.Font = Enum.Font.Gotham
     box.TextSize = 13
     box.ClearTextOnFocus = false
+    box.BorderSizePixel = 0
+    Corner(box,5)
 
-    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 5)
+    local boxStroke = Instance.new("UIStroke",box)
+    boxStroke.Color = Colors.Muted
+    boxStroke.Transparency = 0.6
+
+    box.Focused:Connect(function()
+        Tween(boxStroke,0.15,{
+            Color = Colors.Accent,
+            Transparency = 0
+        })
+    end)
 
     box.FocusLost:Connect(function(enterPressed)
-        if callback then
-            callback(box.Text, enterPressed)
-        end
+        Tween(boxStroke,0.15,{
+            Color = Colors.Muted,
+            Transparency = 0.6
+        })
+
+        if callback then callback(box.Text,enterPressed) end
     end)
 
     return box
 end
 
 -- SLIDER
-function GlassUI:CreateSlider(tab, name, min, max, default, callback)
-    local element = CreateElement(tab, 65)
+function GlassUI:CreateSlider(tab,name,min,max,default,callback)
+    assert(max > min,"Slider max must be greater than min")
 
-    local value = math.clamp(default, min, max)
+    local element = CreateElement(tab,65)
+    local value = math.clamp(default,min,max)
 
-    local heading = CreateText(element, name .. ": " .. value, 12)
-    heading.Size = UDim2.new(1, -16, 0, 24)
+    local heading = CreateText(element,name..": "..value,12)
+    heading.Size = UDim2.new(1,-16,0,24)
 
-    local bar = Instance.new("TextButton", element)
-    bar.Position = UDim2.new(0, 8, 0, 37)
-    bar.Size = UDim2.new(1, -16, 0, 12)
+    local bar = Instance.new("TextButton",element)
+    bar.Position = UDim2.new(0,8,0,37)
+    bar.Size = UDim2.new(1,-16,0,12)
     bar.Text = ""
     bar.AutoButtonColor = false
     bar.BackgroundColor3 = Colors.Muted
+    Corner(bar,10)
 
-    Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
-
-    local fill = Instance.new("Frame", bar)
-    fill.Size = UDim2.new((value-min)/(max-min), 0, 1, 0)
+    local fill = Instance.new("Frame",bar)
+    fill.Size = UDim2.new((value-min)/(max-min),0,1,0)
     fill.BackgroundColor3 = Colors.Accent
+    Corner(fill,10)
 
-    Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+    local draggingSlider = false
 
-    local function SetValue(inputX)
+    local function SetValue(x)
         local percent = math.clamp(
-            (inputX - bar.AbsolutePosition.X) / bar.AbsoluteSize.X,
-            0, 1
+            (x-bar.AbsolutePosition.X)/bar.AbsoluteSize.X,
+            0,1
         )
 
-        value = math.floor(min + (max-min)*percent + 0.5)
-        fill.Size = UDim2.new(percent, 0, 1, 0)
-        heading.Text = name .. ": " .. value
+        value = math.floor(min+(max-min)*percent+0.5)
 
+        Tween(fill,0.08,{
+            Size = UDim2.new(percent,0,1,0)
+        })
+
+        heading.Text = name..": "..value
         if callback then callback(value) end
     end
 
     bar.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
+            draggingSlider = true
             SetValue(input.Position.X)
         end
     end)
 
-    UserInputService.InputChanged:Connect(function(input)
-        if UserInputService:IsMouseButtonPressed(
-            Enum.UserInputType.MouseButton1
-        ) and bar:IsDescendantOf(ScreenGui) then
-            if input.UserInputType == Enum.UserInputType.MouseMovement then
-                -- Only update while interacting with the slider.
-                if sliderDragging then
-                    SetValue(input.Position.X)
-                end
-            end
+    UIS.InputChanged:Connect(function(input)
+        if draggingSlider and (
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch
+        ) then
+            SetValue(input.Position.X)
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            draggingSlider = false
         end
     end)
 
     return {
         Get = function() return value end,
-        Set = function(_, v)
-            value = math.clamp(v, min, max)
+        Set = function(_,v)
+            value = math.clamp(v,min,max)
             local p = (value-min)/(max-min)
-            fill.Size = UDim2.new(p, 0, 1, 0)
-            heading.Text = name .. ": " .. value
+            Tween(fill,0.15,{Size = UDim2.new(p,0,1,0)})
+            heading.Text = name..": "..value
             if callback then callback(value) end
         end
     }
 end
 
 -- DROPDOWN
-function GlassUI:CreateDropdown(tab, name, options, callback)
-    local element = CreateElement(tab, 44)
+function GlassUI:CreateDropdown(tab,name,options,callback)
+    local element = CreateElement(tab,44)
 
     local selected = options[1] or "None"
+    local opened = false
+    local popup
 
-    local button = Instance.new("TextButton", element)
-    button.Size = UDim2.new(1, -12, 1, -8)
-    button.Position = UDim2.new(0, 6, 0, 4)
+    local button = Instance.new("TextButton",element)
+    button.Size = UDim2.new(1,-12,1,-8)
+    button.Position = UDim2.new(0,6,0,4)
     button.BackgroundTransparency = 1
-    button.Text = name .. ": " .. selected .. "  v"
+    button.Text = name..": "..selected.."  v"
     button.TextColor3 = Colors.Text
     button.Font = Enum.Font.Gotham
     button.TextSize = 13
 
-    local opened = false
-    local popup
-
     button.MouseButton1Click:Connect(function()
-        if popup then
-            popup:Destroy()
-            popup = nil
+        if opened then
+            if popup then
+                Tween(popup,0.12,{
+                    Size = UDim2.new(1,0,0,0)
+                })
+
+                task.delay(0.13,function()
+                    if popup then popup:Destroy() popup = nil end
+                end)
+            end
             opened = false
             return
         end
 
-        popup = Instance.new("Frame", element)
-        popup.Position = UDim2.new(0, 0, 1, 2)
-        popup.Size = UDim2.new(1, 0, 0, math.min(#options*32, 128))
+        opened = true
+
+        popup = Instance.new("Frame",element)
+        popup.Position = UDim2.new(0,0,1,2)
+        popup.Size = UDim2.new(1,0,0,0)
         popup.BackgroundColor3 = Colors.Sidebar
+        popup.ClipsDescendants = true
         popup.ZIndex = 5
+        Corner(popup,6)
 
-        Instance.new("UICorner", popup).CornerRadius = UDim.new(0, 6)
+        local popupLayout = Instance.new("UIListLayout",popup)
 
-        local layout = Instance.new("UIListLayout", popup)
-
-        for _, option in ipairs(options) do
-            local choice = Instance.new("TextButton", popup)
-            choice.Size = UDim2.new(1, 0, 0, 32)
+        for _,option in ipairs(options) do
+            local choice = Instance.new("TextButton",popup)
+            choice.Size = UDim2.new(1,0,0,32)
             choice.BackgroundTransparency = 1
             choice.Text = option
             choice.TextColor3 = Colors.Text
@@ -536,16 +602,24 @@ function GlassUI:CreateDropdown(tab, name, options, callback)
 
             choice.MouseButton1Click:Connect(function()
                 selected = option
-                button.Text = name .. ": " .. selected .. "  v"
-                popup:Destroy()
-                popup = nil
-                opened = false
+                button.Text = name..": "..selected.."  v"
 
+                Tween(popup,0.12,{
+                    Size = UDim2.new(1,0,0,0)
+                })
+
+                task.delay(0.13,function()
+                    if popup then popup:Destroy() popup = nil end
+                end)
+
+                opened = false
                 if callback then callback(selected) end
             end)
         end
 
-        opened = true
+        Tween(popup,0.2,{
+            Size = UDim2.new(1,0,0,math.min(#options*32,128))
+        })
     end)
 
     return {
@@ -554,35 +628,36 @@ function GlassUI:CreateDropdown(tab, name, options, callback)
 end
 
 -- KEYBIND
-function GlassUI:CreateKeybind(tab, name, default, callback)
-    local element = CreateElement(tab, 44)
-    CreateText(element, name)
+function GlassUI:CreateKeybind(tab,name,default,callback)
+    local element = CreateElement(tab,44)
+    CreateText(element,name)
 
     local current = default or Enum.KeyCode.E
     local listening = false
 
-    local button = Instance.new("TextButton", element)
-    button.Size = UDim2.new(0, 90, 0, 28)
-    button.Position = UDim2.new(1, -98, 0.5, -14)
+    local button = Instance.new("TextButton",element)
+    button.Size = UDim2.new(0,90,0,28)
+    button.Position = UDim2.new(1,-98,0.5,-14)
     button.BackgroundColor3 = Colors.Sidebar
     button.Text = current.Name
     button.TextColor3 = Colors.Text
     button.Font = Enum.Font.Gotham
     button.TextSize = 12
-
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 5)
+    Corner(button,5)
 
     button.MouseButton1Click:Connect(function()
         listening = true
         button.Text = "Press key"
+        Tween(button,0.15,{BackgroundColor3 = Colors.Hover})
     end)
 
     local connection
-    connection = UserInputService.InputBegan:Connect(function(input, processed)
+    connection = UIS.InputBegan:Connect(function(input,processed)
         if listening and input.UserInputType == Enum.UserInputType.Keyboard then
             current = input.KeyCode
             button.Text = current.Name
             listening = false
+            Tween(button,0.15,{BackgroundColor3 = Colors.Sidebar})
         elseif not listening and not processed
         and input.KeyCode == current then
             if callback then callback() end
@@ -596,40 +671,43 @@ function GlassUI:CreateKeybind(tab, name, default, callback)
 end
 
 -- COLOR PICKER
-function GlassUI:CreateColorPicker(tab, name, default, callback)
-    local element = CreateElement(tab, 44)
-    CreateText(element, name)
-
-    local color = default or Colors.Accent
-
-    local button = Instance.new("TextButton", element)
-    button.Size = UDim2.new(0, 45, 0, 25)
-    button.Position = UDim2.new(1, -55, 0.5, -12)
-    button.BackgroundColor3 = color
-    button.Text = ""
-
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 5)
+function GlassUI:CreateColorPicker(tab,name,default,callback)
+    local element = CreateElement(tab,44)
+    CreateText(element,name)
 
     local palette = {
-        Color3.fromRGB(160, 190, 220),
-        Color3.fromRGB(255, 100, 100),
-        Color3.fromRGB(120, 220, 150),
-        Color3.fromRGB(180, 130, 255),
-        Color3.fromRGB(255, 210, 100),
-        Color3.fromRGB(255, 255, 255),
+        Color3.fromRGB(160,190,220),
+        Color3.fromRGB(255,100,100),
+        Color3.fromRGB(120,220,150),
+        Color3.fromRGB(180,130,255),
+        Color3.fromRGB(255,210,100),
+        Color3.fromRGB(255,255,255)
     }
 
+    local color = default or palette[1]
     local index = 1
+
+    local button = Instance.new("TextButton",element)
+    button.Size = UDim2.new(0,45,0,25)
+    button.Position = UDim2.new(1,-55,0.5,-12)
+    button.BackgroundColor3 = color
+    button.Text = ""
+    Corner(button,5)
+
     button.MouseButton1Click:Connect(function()
-        index = index % #palette + 1
+        index = index % #palette+1
         color = palette[index]
-        button.BackgroundColor3 = color
+
+        Tween(button,0.2,{
+            BackgroundColor3 = color
+        })
+
         if callback then callback(color) end
     end)
 
     return button
 end
 
-print("[GlassUI] v2.0 loaded successfully!")
+print("[GlassUI] v2.1 loaded!")
 
 return GlassUI
