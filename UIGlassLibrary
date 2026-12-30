@@ -141,18 +141,21 @@ local minimized = false
 local fullSize = UDim2.new(0,500,0,320)
 local windowTween
 
-TitleBar.ZIndex = 10
-
+-- Bottom container
 local BottomContainer = Instance.new("Frame")
 BottomContainer.Name = "BottomContainer"
 BottomContainer.Parent = Main
-BottomContainer.BackgroundTransparency = 1
 BottomContainer.Position = UDim2.new(0,0,0,42)
 BottomContainer.Size = UDim2.new(1,0,1,-42)
+BottomContainer.BackgroundColor3 = Colors.Background
+BottomContainer.BackgroundTransparency = 0.35
+BottomContainer.BorderSizePixel = 0
 BottomContainer.ClipsDescendants = true
 BottomContainer.ZIndex = 1
-BottomContainer.Active = false
 
+Corner(BottomContainer,12)
+
+-- Reparent elements
 Sidebar.Parent = BottomContainer
 Content.Parent = BottomContainer
 
@@ -162,11 +165,16 @@ Sidebar.Size = UDim2.new(0,120,1,0)
 Content.Position = UDim2.new(0,130,0,8)
 Content.Size = UDim2.new(1,-140,1,-16)
 
+TitleBar.ZIndex = 10
+MinBtn.ZIndex = 12
+CloseBtn.ZIndex = 12
+
 CloseBtn.MouseButton1Click:Connect(function()
     ScreenGui:Destroy()
 end)
 
 MinBtn.MouseButton1Click:Connect(function()
+
     minimized = not minimized
 
     if windowTween then
