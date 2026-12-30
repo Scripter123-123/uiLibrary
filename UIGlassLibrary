@@ -63,15 +63,15 @@ Main.Parent = ScreenGui
 Main.AnchorPoint = Vector2.new(0,0)
 Main.Position = UDim2.new(0.5,-250,0.45,-160)
 Main.Size = UDim2.new(0,500,0,320)
-Main.BackgroundColor3 = Colors.Background
+Main.BackgroundTransparency = 1
 Main.BackgroundTransparency = 0.35
 Main.Active = true
 
 Corner(Main,12)
 
 local Stroke = Instance.new("UIStroke",Main)
-Stroke.Color = Color3.fromRGB(200,200,200)
-Stroke.Transparency = 0.65
+Stroke.Enabled = false
+
 
 -- TITLE BAR
 local TitleBar = Instance.new("Frame",Main)
