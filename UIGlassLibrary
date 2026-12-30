@@ -79,6 +79,16 @@ TitleBar.BackgroundColor3 = Colors.Background
 TitleBar.BackgroundTransparency = 0.35
 TitleBar.Active = true
 
+Corner(TitleBar,12)
+
+local TitleBarFill = Instance.new("Frame",TitleBar)
+TitleBarFill.Size = UDim2.new(1,0,0,12)
+TitleBarFill.Position = UDim2.new(0,0,1,-12)
+TitleBarFill.BackgroundColor3 = Colors.Background
+TitleBarFill.BackgroundTransparency = 0.35
+TitleBarFill.BorderSizePixel = 0
+TitleBarFill.ZIndex = 10
+
 local Title = Instance.new("TextLabel",TitleBar)
 Title.Size = UDim2.new(1,-90,1,0)
 Title.Position = UDim2.new(0,12,0,0)
