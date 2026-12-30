@@ -164,6 +164,17 @@ BottomContainer.ZIndex = 1
 
 Corner(BottomContainer,12)
 
+-- Square the top corners to connect with TitleBar
+local BottomTopFill = Instance.new("Frame")
+BottomTopFill.Name = "BottomTopFill"
+BottomTopFill.Parent = BottomContainer
+BottomTopFill.Size = UDim2.new(1,0,0,12)
+BottomTopFill.Position = UDim2.new(0,0,0,0)
+BottomTopFill.BackgroundColor3 = Colors.Background
+BottomTopFill.BackgroundTransparency = 0.35
+BottomTopFill.BorderSizePixel = 0
+BottomTopFill.ZIndex = 2
+
 -- Reparent elements
 Sidebar.Parent = BottomContainer
 Content.Parent = BottomContainer
