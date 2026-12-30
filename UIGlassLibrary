@@ -66,28 +66,29 @@ Main.Size = UDim2.new(0,500,0,320)
 Main.BackgroundTransparency = 1
 Main.Active = true
 
+-- SHARED WINDOW BACKGROUND
+local PanelBackground = Instance.new("Frame")
+PanelBackground.Name = "PanelBackground"
+PanelBackground.Parent = Main
+PanelBackground.Size = UDim2.new(1,0,1,0)
+PanelBackground.Position = UDim2.new(0,0,0,0)
+PanelBackground.BackgroundColor3 = Colors.Background
+PanelBackground.BackgroundTransparency = 0.35
+PanelBackground.BorderSizePixel = 0
+PanelBackground.ZIndex = 1
+
+Corner(PanelBackground,12)
+
 Corner(Main,12)
 
 local Stroke = Instance.new("UIStroke",Main)
 Stroke.Enabled = false
 
-
 -- TITLE BAR
 local TitleBar = Instance.new("Frame",Main)
 TitleBar.Size = UDim2.new(1,0,0,42)
-TitleBar.BackgroundColor3 = Colors.Background
-TitleBar.BackgroundTransparency = 0.35
+TitleBar.BackgroundTransparency = 1
 TitleBar.Active = true
-
-Corner(TitleBar,12)
-
-local TitleBarFill = Instance.new("Frame",TitleBar)
-TitleBarFill.Size = UDim2.new(1,0,0,12)
-TitleBarFill.Position = UDim2.new(0,0,1,-12)
-TitleBarFill.BackgroundColor3 = Colors.Background
-TitleBarFill.BackgroundTransparency = 0.35
-TitleBarFill.BorderSizePixel = 0
-TitleBarFill.ZIndex = 10
 
 local Title = Instance.new("TextLabel",TitleBar)
 Title.Size = UDim2.new(1,-90,1,0)
@@ -149,6 +150,7 @@ Content.BackgroundTransparency = 1
 local minimized = false
 local fullSize = UDim2.new(0,500,0,320)
 local windowTween
+local backgroundTween
 
 -- Bottom container
 local BottomContainer = Instance.new("Frame")
@@ -156,24 +158,10 @@ BottomContainer.Name = "BottomContainer"
 BottomContainer.Parent = Main
 BottomContainer.Position = UDim2.new(0,0,0,42)
 BottomContainer.Size = UDim2.new(1,0,1,-42)
-BottomContainer.BackgroundColor3 = Colors.Background
-BottomContainer.BackgroundTransparency = 0.35
+BottomContainer.BackgroundTransparency = 1
 BottomContainer.BorderSizePixel = 0
 BottomContainer.ClipsDescendants = true
-BottomContainer.ZIndex = 1
-
-Corner(BottomContainer,12)
-
--- Square the top corners to connect with TitleBar
-local BottomTopFill = Instance.new("Frame")
-BottomTopFill.Name = "BottomTopFill"
-BottomTopFill.Parent = BottomContainer
-BottomTopFill.Size = UDim2.new(1,0,0,12)
-BottomTopFill.Position = UDim2.new(0,0,0,0)
-BottomTopFill.BackgroundColor3 = Colors.Background
-BottomTopFill.BackgroundTransparency = 0.35
-BottomTopFill.BorderSizePixel = 0
-BottomTopFill.ZIndex = 2
+BottomContainer.ZIndex = 2
 
 -- Reparent elements
 Sidebar.Parent = BottomContainer
@@ -201,27 +189,31 @@ MinBtn.MouseButton1Click:Connect(function()
         windowTween:Cancel()
     end
 
+    if backgroundTween then
+        backgroundTween:Cancel()
+    end
+
     if minimized then
         MinBtn.Text = "+"
 
-        windowTween = Tween(
-            BottomContainer,
-            0.3,
-            {
-                Size = UDim2.new(1,0,0,0)
-            }
-        )
+        windowTween = Tween(BottomContainer,0.3,{
+            Size = UDim2.new(1,0,0,0)
+        })
+
+        backgroundTween = Tween(PanelBackground,0.3,{
+            Size = UDim2.new(1,0,0,42)
+        })
 
     else
         MinBtn.Text = "-"
 
-        windowTween = Tween(
-            BottomContainer,
-            0.3,
-            {
-                Size = UDim2.new(1,0,1,-42)
-            }
-        )
+        windowTween = Tween(BottomContainer,0.3,{
+            Size = UDim2.new(1,0,1,-42)
+        })
+
+        backgroundTween = Tween(PanelBackground,0.3,{
+            Size = UDim2.new(1,0,1,0)
+        })
     end
 end)
 
